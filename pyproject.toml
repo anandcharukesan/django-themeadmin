@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "django-themeadmin"
-version = "0.1.0"
+version = "0.1.1"
 description = "A modern shadcn-style theme for the built-in Django admin powered by Basecoat and Tailwind CSS v4."
 readme = "README.md"
 requires-python = ">=3.10"

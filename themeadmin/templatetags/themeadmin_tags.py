@@ -1,8 +1,14 @@
-from django import template
+from django import VERSION, template
 from django.conf import settings
 from django.utils.safestring import mark_safe
 
 register = template.Library()
+
+
+@register.simple_tag
+def themeadmin_header_tools() -> bool:
+    """Older admin templates render object-tools inside their own content block."""
+    return VERSION >= (6, 1)
 
 _ICON_PATHS = {
     "grid": '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',

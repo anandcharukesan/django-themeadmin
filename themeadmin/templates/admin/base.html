@@ -159,9 +159,12 @@
             {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
             {% block content_subtitle %}{% if subtitle %}<h2>{{ subtitle }}</h2>{% endif %}{% endblock %}
           </div>
+          {% themeadmin_header_tools as header_tools %}
+          {% if header_tools %}
+            {% block object-tools %}{% endblock %}
+          {% endif %}
         </div>
         {% block content %}
-          {% block object-tools %}{% endblock %}
           {{ content }}
         {% endblock %}
         {% block sidebar %}{% endblock %}
