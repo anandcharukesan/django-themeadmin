@@ -1,0 +1,92 @@
+{% load i18n themeadmin_tags %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+<aside class="sidebar themeadmin-sidebar" id="themeadmin-sidebar" data-side="{% if LANGUAGE_BIDI %}right{% else %}left{% endif %}" data-initial-open="true" aria-label="{% translate 'Navigation sidebar' %}">
+  <nav id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
+    <header class="themeadmin-sidebar-header">
+      {% block sidebar_branding %}
+        {% themeadmin_logo_url as custom_logo %}
+        <a href="{% url 'admin:index' %}" class="themeadmin-brand-link">
+          {% if custom_logo %}
+            <img src="{{ custom_logo }}" alt="{{ site_header|default:_('Django administration') }}" class="themeadmin-brand-logo">
+          {% else %}
+            <span class="themeadmin-brand-mark" aria-hidden="true">
+              {% themeadmin_icon "grid" "size-4" %}
+            </span>
+          {% endif %}
+          <span class="themeadmin-brand-text">{{ site_header|default:_('Django administration') }}</span>
+        </a>
+      {% endblock %}
+    </header>
+
+    <div class="themeadmin-sidebar-search">
+      <div class="themeadmin-search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="themeadmin-search-icon size-3.5" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="search" id="nav-filter" class="input themeadmin-nav-filter"
+               placeholder="{% translate 'Filter models…' %}"
+               aria-label="{% translate 'Filter navigation items' %}"
+               autocomplete="off">
+      </div>
+    </div>
+
+    <section class="themeadmin-sidebar-section scrollbar">
+      <div role="group" aria-label="{% translate 'Overview' %}">
+        <ul>
+          <li>
+            {% url 'admin:index' as admin_index_url %}
+            <a href="{{ admin_index_url }}" class="themeadmin-nav-link{% if request.path == admin_index_url %} is-active{% endif %}"{% if request.path == admin_index_url %} aria-current="page"{% endif %}>
+              {% themeadmin_icon "grid" "size-4 shrink-0" %}
+              <span>{% translate 'Dashboard' %}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      {% for app in available_apps %}
+        <div role="group" class="themeadmin-nav-group app-{{ app.app_label }}" data-app-group>
+          <details open class="themeadmin-nav-details">
+            <summary class="themeadmin-nav-group-title">
+              {% themeadmin_app_icon app.app_label "size-3.5 shrink-0" %}
+              <span>{{ app.name }}</span>
+            </summary>
+            <ul class="themeadmin-nav-list">
+              {% for model in app.models %}
+                {% with model_name=model.object_name|lower %}
+                  {% themeadmin_nav_active request.path model.admin_url as is_active %}
+                  <li class="themeadmin-nav-item model-{{ model_name }}{% if is_active %} current-model{% endif %}" data-nav-label="{{ model.name|lower }} {{ app.name|lower }}">
+                    {% if model.admin_url %}
+                      <a href="{{ model.admin_url }}" class="themeadmin-nav-link{% if is_active %} is-active{% endif %}"{% if is_active %} aria-current="page"{% endif %}>
+                        {% themeadmin_model_icon model_name "size-4 shrink-0" %}
+                        <span>{{ model.name }}</span>
+                      </a>
+                    {% else %}
+                      <span class="themeadmin-nav-link is-disabled">
+                        {% themeadmin_model_icon model_name "size-4 shrink-0" %}
+                        <span>{{ model.name }}</span>
+                      </span>
+                    {% endif %}
+                  </li>
+                {% endwith %}
+              {% endfor %}
+            </ul>
+          </details>
+        </div>
+      {% endfor %}
+
+      <p class="themeadmin-nav-empty" id="themeadmin-nav-empty" hidden>
+        {% translate 'No matching models.' %}
+      </p>
+    </section>
+
+    <footer class="themeadmin-sidebar-footer">
+      {% if site_url %}
+        <a href="{{ site_url }}" class="themeadmin-nav-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+            <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          </svg>
+          <span>{% translate 'View site' %}</span>
+        </a>
+      {% endif %}
+    </footer>
+  </nav>
+</aside>

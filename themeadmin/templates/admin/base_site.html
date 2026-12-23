@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load i18n static themeadmin_tags %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}
+{% themeadmin_logo_url as custom_logo %}
+<div id="site-name" class="themeadmin-brand">
+  <a href="{% url 'admin:index' %}" class="themeadmin-brand-link">
+    {% if custom_logo %}
+      <img src="{{ custom_logo }}" alt="{{ site_header|default:_('Django administration') }}" class="themeadmin-brand-logo">
+    {% else %}
+      <span class="themeadmin-brand-mark" aria-hidden="true">
+        {% themeadmin_icon "grid" "size-4" %}
+      </span>
+    {% endif %}
+    <span class="themeadmin-brand-text">{{ site_header|default:_('Django administration') }}</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

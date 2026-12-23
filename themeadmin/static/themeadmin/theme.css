@@ -1,0 +1,77 @@
+/*
+ * themeadmin color tokens — ONLY color variables belong in this file.
+ * Override in your own project by placing a file at:
+ *   <STATICFILES_DIRS>/themeadmin/theme.css
+ */
+
+html:root {
+  --background: #faf9f5;
+  --foreground: #292823;
+
+  --card: #ffffff;
+  --card-foreground: #292823;
+
+  --popover: #ffffff;
+  --popover-foreground: #292823;
+
+  --primary: #b45130;
+  --primary-foreground: #ffffff;
+
+  --secondary: #efede6;
+  --secondary-foreground: #393832;
+
+  --muted: #f1efe9;
+  --muted-foreground: #68655c;
+
+  --accent: #f7e5da;
+  --accent-foreground: #903c20;
+
+  --destructive: #b91c1c;
+  --destructive-foreground: #fef2f2;
+
+  --success: #357454;
+  --success-foreground: #f0fdf4;
+
+  --warning: #955607;
+  --warning-foreground: #fefce8;
+
+  --border: #e3e0d7;
+  --input: #cdc9bf;
+  --ring: #c15f3c;
+}
+
+html.dark {
+  --background: #22221f;
+  --foreground: #f5f3eb;
+
+  --card: #2c2c29;
+  --card-foreground: #f5f3eb;
+
+  --popover: #32322e;
+  --popover-foreground: #f5f3eb;
+
+  --primary: #ee9975;
+  --primary-foreground: #2b1911;
+
+  --secondary: #393934;
+  --secondary-foreground: #f5f3eb;
+
+  --muted: #363631;
+  --muted-foreground: #bdbab0;
+
+  --accent: #513528;
+  --accent-foreground: #ffb898;
+
+  --destructive: #f87171;
+  --destructive-foreground: #180808;
+
+  --success: #83cfab;
+  --success-foreground: #052e16;
+
+  --warning: #fbbf24;
+  --warning-foreground: #2a1803;
+
+  --border: #45453f;
+  --input: #605e56;
+  --ring: #ee9975;
+}

@@ -1,0 +1,15 @@
+node_modules/
+build/
+/dist/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.sqlite3*
+example_project/media/
+example_project/staticfiles/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example

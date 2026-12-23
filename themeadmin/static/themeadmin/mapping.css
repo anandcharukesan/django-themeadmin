@@ -1,0 +1,166 @@
+/*
+ * themeadmin variable mapping — maps shadcn tokens from theme.css onto
+ * Django 5.2+ admin CSS custom properties and Basecoat sidebar/scrollbar aliases.
+ * Zero hard-coded colors: every value references a theme.css token at runtime.
+ */
+
+html:root,
+html[data-theme="light"],
+html[data-theme="auto"],
+html[data-theme="dark"],
+html.dark {
+  /* Color scheme for native form controls and scrollbars */
+  color-scheme: light;
+
+  /* Basecoat sidebar & scrollbar aliases derived from theme.css */
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: var(--border);
+
+  /* Django foreground compatibility token (replaces Django's --primary-fg) */
+  --primary-fg: var(--primary-foreground);
+
+  /* Django body & typography */
+  --body-fg: var(--foreground);
+  --body-bg: var(--background);
+  --body-quiet-color: var(--muted-foreground);
+  --body-medium-color: var(--foreground);
+  --body-loud-color: var(--foreground);
+
+  /* Django header (previously mapped to --accent / --secondary / --primary-fg) */
+  --header-color: var(--muted-foreground);
+  --header-branding-color: var(--foreground);
+  --header-bg: var(--card);
+  --header-link-color: var(--foreground);
+
+  /* Django breadcrumbs (previously mapped to --primary in dark_mode.css) */
+  --breadcrumbs-fg: var(--muted-foreground);
+  --breadcrumbs-link-fg: var(--foreground);
+  --breadcrumbs-bg: var(--background);
+
+  /* Django links (previously --link-selected-fg used --secondary) */
+  --link-fg: var(--foreground);
+  --link-hover-color: var(--primary);
+  --link-selected-fg: var(--primary);
+
+  /* Django borders & surfaces */
+  --hairline-color: var(--border);
+  --border-color: var(--border);
+  --darkened-bg: var(--muted);
+  --selected-bg: var(--accent);
+  --selected-row: color-mix(in srgb, var(--primary) 7%, var(--card));
+
+  /* Django status & feedback */
+  --error-fg: var(--destructive);
+  --message-success-bg: color-mix(in srgb, var(--success) 14%, var(--card));
+  --message-warning-bg: color-mix(in srgb, var(--warning) 16%, var(--card));
+  --message-error-bg: color-mix(in srgb, var(--destructive) 12%, var(--card));
+
+  /* Django buttons (previously --button-bg and --default-button-hover-bg used --secondary) */
+  --button-fg: var(--primary-foreground);
+  --button-bg: var(--primary);
+  --button-hover-bg: color-mix(in srgb, var(--primary) 86%, var(--background));
+  --default-button-bg: var(--primary);
+  --default-button-hover-bg: color-mix(in srgb, var(--primary) 86%, var(--background));
+  --close-button-bg: var(--secondary);
+  --close-button-hover-bg: var(--accent);
+  --delete-button-bg: var(--destructive);
+  --delete-button-hover-bg: color-mix(in srgb, var(--destructive) 86%, var(--background));
+
+  /* Django object tools */
+  --object-tools-fg: var(--secondary-foreground);
+  --object-tools-bg: var(--secondary);
+  --object-tools-hover-bg: var(--accent);
+
+  /* System font stack */
+  --font-family-primary: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-family-monospace: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/*
+ * Explicit overrides for every place installed Django 5.2 admin CSS directly
+ * referenced --primary, --secondary, or --accent with Django-specific meanings.
+ */
+
+/* base.css:968 — #site-name link previously used var(--accent) */
+#site-name a:link,
+#site-name a:visited {
+  color: var(--foreground);
+}
+
+/* autocomplete.css:267-268 — select2 highlighted option */
+.select2-container--admin-autocomplete .select2-results__option--highlighted[aria-selected] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* widgets.css:38-44 — filter_horizontal/vertical chosen footer */
+.selector-chosen .list-footer-display {
+  background: var(--muted);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.selector-chosen .list-footer-display__clear {
+  color: var(--muted-foreground);
+}
+
+/* widgets.css:47-55 — filter_horizontal/vertical chosen header */
+.selector-chosen-title {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.selector-chosen-title label {
+  color: var(--foreground);
+}
+
+/* widgets.css:443-451 — calendar heading (previously var(--accent) & #333) */
+.calendar caption,
+.calendarbox h2 {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+/* widgets.css:472-475 — calendar selected day (previously var(--secondary)) */
+.calendar td.selected a {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* widgets.css:493-502 — calendar hover/focus/active (previously var(--primary) & white) */
+.calendar td a:focus,
+.timelist a:focus,
+.calendar td a:hover,
+.timelist a:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.calendar td a:active,
+.timelist a:active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* dark_mode.css:113-118 — theme toggle icon colors on light/dark header */
+.theme-toggle svg.theme-icon-when-auto,
+.theme-toggle svg.theme-icon-when-dark,
+.theme-toggle svg.theme-icon-when-light {
+  fill: var(--foreground);
+  color: var(--card);
+}

@@ -1,0 +1,109 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static themeadmin_tags log %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/dashboard.css" %}">{% endblock %}
+
+{% block coltype %}colMS{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard themeadmin-dashboard{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <span>{% translate 'Dashboard' %}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+
+  <div id="content-main" class="themeadmin-dashboard-apps">
+    {% if app_list %}
+      {% for app in app_list %}
+        <div class="themeadmin-app-card app-{{ app.app_label }}">
+          <header class="themeadmin-app-card-header">
+            <div class="themeadmin-app-card-title-row">
+              <span class="themeadmin-app-card-icon" aria-hidden="true">
+                {% themeadmin_app_icon app.app_label "size-4" %}
+              </span>
+              <a href="{{ app.app_url }}" class="section themeadmin-app-card-title" title="{% blocktranslate with name=app.name %}Models in the {{ name }} application{% endblocktranslate %}">
+                {{ app.name }}
+              </a>
+            </div>
+            <span class="themeadmin-app-card-count">{{ app.models|length }}</span>
+          </header>
+          <section class="themeadmin-app-card-body">
+            <ul class="themeadmin-app-model-list">
+              {% for model in app.models %}
+                {% with model_name=model.object_name|lower %}
+                  <li class="themeadmin-app-model-row model-{{ model_name }}">
+                    <div class="themeadmin-app-model-name" id="{{ app.app_label }}-{{ model_name }}">
+                      {% themeadmin_model_icon model_name "size-4 shrink-0" %}
+                      {% if model.admin_url %}
+                        <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                      {% else %}
+                        <span>{{ model.name }}</span>
+                      {% endif %}
+                    </div>
+                    <div class="themeadmin-app-model-actions">
+                      {% if model.add_url %}
+                        <a href="{{ model.add_url }}" class="themeadmin-mini-btn" data-variant="outline" data-size="xs" aria-describedby="{{ app.app_label }}-{{ model_name }}"><span aria-hidden="true">+</span> {% translate 'Add' %}</a>
+                      {% endif %}
+                    </div>
+                  </li>
+                {% endwith %}
+              {% endfor %}
+            </ul>
+          </section>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="card themeadmin-empty-card">
+        <p>{% translate 'You don’t have permission to view or edit anything.' %}</p>
+      </div>
+    {% endif %}
+  </div>
+
+{% endblock %}
+
+{% block sidebar %}
+  <div id="content-related" class="themeadmin-dashboard-activity">
+    <div id="recent-actions-module">
+      <header class="themeadmin-app-card-header">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/>
+        </svg>
+        <h2>{% translate 'Recent actions' %}</h2>
+      </header>
+      <section class="themeadmin-activity-body">
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+          <p class="themeadmin-activity-empty">{% translate 'None available' %}</p>
+        {% else %}
+          <ul class="themeadmin-activity-list">
+            {% for entry in admin_log %}
+              <li class="themeadmin-activity-item {% if entry.is_addition %}is-added{% elif entry.is_change %}is-edited{% elif entry.is_deletion %}is-deleted{% endif %}">
+                <span class="themeadmin-event-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    {% if entry.is_addition %}<path d="M12 5v14M5 12h14"/>
+                    {% elif entry.is_deletion %}<path d="M5 12h14"/>
+                    {% else %}<path d="M15 5l4 4M4 20l5-1L21 7l-4-4L5 15z"/>{% endif %}
+                  </svg>
+                </span>
+                <div class="themeadmin-activity-copy">
+                  {% if entry.is_deletion or not entry.get_admin_url %}
+                    <span class="themeadmin-activity-title">{{ entry.object_repr }}</span>
+                  {% else %}
+                    <a href="{{ entry.get_admin_url }}" class="themeadmin-activity-title">{{ entry.object_repr }}</a>
+                  {% endif %}
+                  <span class="themeadmin-activity-meta">
+                    {% if entry.is_addition %}{% translate 'Added' %}{% elif entry.is_deletion %}{% translate 'Deleted' %}{% else %}{% translate 'Edited' %}{% endif %}
+                    {% if entry.content_type %}{{ entry.content_type.name }}{% else %}{% translate 'Unknown content' %}{% endif %}
+                    &middot; {{ entry.action_time|timesince }} {% translate 'ago' %}
+                  </span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endblock %}
