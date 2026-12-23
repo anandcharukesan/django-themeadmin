@@ -2,11 +2,17 @@
 
 A responsive theme for Django’s built-in admin. Templates, CSS, JavaScript, and icons ship in the Python package. No Node installation, CDN, or database migration is needed for the theme.
 
-![Dashboard with favorite models, record counts, quick actions, and recent edits](docs/dashboard.png)
+![Dashboard with favorite models, record counts, quick actions, and recent edits](https://raw.githubusercontent.com/anandcharukesan/django-themeadmin/main/docs/dashboard.png)
 
 ## Install or upgrade
 
-Activate the virtual environment for your Django project. With Git installed, run
+Activate the virtual environment for your Django project. For a published release, run
+
+```bash
+python -m pip install --upgrade django-themeadmin
+```
+
+To install the latest development version directly from GitHub, run
 
 ```bash
 python -m pip install --upgrade "git+https://github.com/anandcharukesan/django-themeadmin.git@main"
@@ -61,7 +67,7 @@ THEMEADMIN = {
 
 ### Override the full color palette
 
-1. Copy [theme.css](themeadmin/static/themeadmin/theme.css) into `static/themeadmin/theme.css` next to your project’s `manage.py`. Keep the light and dark variable sets.
+1. Copy [theme.css](https://github.com/anandcharukesan/django-themeadmin/blob/main/themeadmin/static/themeadmin/theme.css) into `static/themeadmin/theme.css` next to your project’s `manage.py`. Keep the light and dark variable sets.
 2. Add `BASE_DIR / "static"` to `STATICFILES_DIRS`. Use a different directory for `STATIC_ROOT`, such as `BASE_DIR / "staticfiles"`.
 3. Choose `"THEME": "custom"` and remove `PRIMARY_COLOR` to let the file control both modes. Use `python manage.py findstatic themeadmin/theme.css --first` to confirm the path. Keep your changes in the project so package upgrades preserve them.
 
@@ -71,7 +77,7 @@ Press **Ctrl+K** or **⌘K** to find an accessible model or Add action. Arrow ke
 
 Star a model on the dashboard or its list page. The dashboard offers up to three Add shortcuts based on favorites and visit frequency. The sidebar remembers expanded groups and shows recently visited models. Search and favorites use the standard Django navigation sidebar.
 
-![Keyboard search for products and variants](docs/search.png)
+![Keyboard search for products and variants](https://raw.githubusercontent.com/anandcharukesan/django-themeadmin/main/docs/search.png)
 
 ## Work with lists
 
@@ -79,7 +85,7 @@ Open **Filters** to narrow results. Use **Saved filters** to name the current qu
 
 Drag a column divider or focus it and use the left and right arrows. **Columns** hides non-interactive columns and restores defaults. The bulk action button activates once you select an action and at least one row. Status styling is applied to simple status/state cells. Editable controls keep their Django behavior.
 
-![Product list with table controls and status colors in dark mode](docs/table.png)
+![Product list with table controls and status colors in dark mode](https://raw.githubusercontent.com/anandcharukesan/django-themeadmin/main/docs/table.png)
 
 ### Optional server-side page size selector
 
@@ -101,7 +107,7 @@ Rows offers 10, 25, 50, 100 and the configured default. The current choice uses 
 
 Simple adjacent fields can share a row on wide screens. Named fieldsets collapse independently. Drop a local file onto an upload field or use the standard chooser. Common raster image files get a preview. Django handles validation and saving. Unsaved edits trigger the browser’s leave-page warning where supported. Mobile forms move secondary actions under **More** when space permits. Delete dialogs retain Django’s object summary and confirmation form.
 
-![Mobile editing with sticky actions](docs/form.png)
+![Mobile editing with sticky actions](https://raw.githubusercontent.com/anandcharukesan/django-themeadmin/main/docs/form.png)
 
 ## Compatibility checks
 
