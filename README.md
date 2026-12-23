@@ -2,23 +2,25 @@
 
 A responsive theme for Django’s built-in admin. Templates, CSS, JavaScript, and icons ship in the Python package. No Node installation, CDN, or database migration is needed for the theme.
 
-![Dashboard with favorite models, record counts, quick actions, and recent edits](https://raw.githubusercontent.com/anandcharukesan/django-themeadmin/main/docs/dashboard.png)
+Created and maintained by [Anand Charukesan K](https://github.com/anandcharukesan) · [PyPI](https://pypi.org/project/django-themeadmin/) · [MIT License](https://github.com/anandcharukesan/django-themeadmin/blob/main/LICENSE)
 
-## Install or upgrade
+## Install from PyPI
 
-Activate the virtual environment for your Django project. For a published release, run
-
-```bash
-python -m pip install --upgrade django-themeadmin
-```
-
-To install the latest development version directly from GitHub, run
+Activate your Django project's virtual environment and install the theme. It requires Python 3.10+ and Django 5.2+.
 
 ```bash
-python -m pip install --upgrade "git+https://github.com/anandcharukesan/django-themeadmin.git@main"
+pip install django-themeadmin
 ```
 
-For a repeatable deployment, replace `main` with a tested commit hash. An existing Django installation can use `--no-deps` to leave dependencies unchanged. The compatibility workflow covers Django 5.2, 6.0 and 6.1 on Python 3.12.
+To upgrade an existing installation, run
+
+```bash
+pip install --upgrade django-themeadmin
+```
+
+To pin version 0.2.0, add `django-themeadmin==0.2.0` to `requirements.txt` or run `pip install django-themeadmin==0.2.0`.
+
+## Enable the theme
 
 Put `themeadmin` before Django admin in `settings.py`. Keep your existing apps, middleware, and admin URLs.
 
@@ -31,6 +33,8 @@ INSTALLED_APPS = [
 ```
 
 Use Django’s app template loader (`APP_DIRS=True` in a standard project). Restart the server. For deployments that serve collected static files, run `python manage.py collectstatic --noinput` and refresh your static asset cache.
+
+![Dashboard with favorite models, record counts, quick actions, and recent edits](https://raw.githubusercontent.com/anandcharukesan/django-themeadmin/main/docs/dashboard.png)
 
 ## Customize in settings.py
 
@@ -111,8 +115,16 @@ Simple adjacent fields can share a row on wide screens. Named fieldsets collapse
 
 ## Compatibility checks
 
+To test the latest development version with Git installed, run
+
+```bash
+python -m pip install --upgrade "git+https://github.com/anandcharukesan/django-themeadmin.git@main"
+```
+
 The GitHub Actions workflow installs the package with each supported Django minor series and checks permissions, static files, templates, settings and pagination against an in-memory database. To run locally in a test environment, install the project with `python -m pip install .` and run `python .github/check_admin.py`.
 
 ## License
 
-MIT
+Copyright © 2026 [Anand Charukesan K](https://github.com/anandcharukesan).
+
+django-themeadmin is available under the [MIT License](https://github.com/anandcharukesan/django-themeadmin/blob/main/LICENSE). See [third-party notices](https://github.com/anandcharukesan/django-themeadmin/blob/main/LICENSE-THIRD-PARTY) for Basecoat and Tailwind CSS.
