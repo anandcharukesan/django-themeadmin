@@ -2,6 +2,8 @@ from django import VERSION, template
 from django.conf import settings
 from django.utils.safestring import mark_safe
 
+from themeadmin.options import asset, options
+
 register = template.Library()
 
 
@@ -69,7 +71,31 @@ def themeadmin_version() -> str:
 
 @register.simple_tag
 def themeadmin_logo_url() -> str:
-    return getattr(settings, "THEMEADMIN_LOGO", "")
+    logo = getattr(settings, "THEMEADMIN", {}).get("LOGO")
+    return asset(logo) if logo else getattr(settings, "THEMEADMIN_LOGO", "")
+
+
+@register.filter
+def themeadmin_singular(model):
+    return model["model"]._meta.verbose_name if model.get("model") else model.get("object_name")
+
+
+@register.simple_tag
+def themeadmin_options():
+    return options()
+
+
+@register.simple_tag(takes_context=True)
+def themeadmin_count(context, model):
+    request = context.request
+    match = getattr(request, "resolver_match", None)
+    site = getattr(getattr(match, "func", None), "admin_site", None)
+    if not site or not model.get("admin_url") or not site.is_registered(model.get("model")):
+        return None
+    admin = site.get_model_admin(model["model"])
+    if not admin.show_full_result_count or not admin.has_view_or_change_permission(request):
+        return None
+    return admin.get_queryset(request).count()
 
 
 @register.simple_tag

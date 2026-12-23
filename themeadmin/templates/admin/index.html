@@ -12,9 +12,15 @@
 </div>
 {% endblock %}
 
+{% block content_title %}
+  {% if not app_label %}<p class="ta-welcome" data-name="{% firstof user.get_short_name user.get_username %}">{% translate 'Welcome' %}, {% firstof user.get_short_name user.get_username %}</p>{% endif %}
+  {{ block.super }}
+{% endblock %}
+
 {% block content %}
 
   <div id="content-main" class="themeadmin-dashboard-apps">
+    <div id="ta-quick" hidden></div>
     {% if app_list %}
       {% for app in app_list %}
         <div class="themeadmin-app-card app-{{ app.app_label }}">
@@ -43,6 +49,10 @@
                       {% endif %}
                     </div>
                     <div class="themeadmin-app-model-actions">
+                      {% if ta.counts %}
+                        {% themeadmin_count model as records %}
+                        {% if records != None %}<span class="ta-count" title="{% translate 'Records' %}">{{ records }}</span>{% endif %}
+                      {% endif %}
                       {% if model.add_url %}
                         <a href="{{ model.add_url }}" class="themeadmin-mini-btn" data-variant="outline" data-size="xs" aria-describedby="{{ app.app_label }}-{{ model_name }}"><span aria-hidden="true">+</span> {% translate 'Add' %}</a>
                       {% endif %}
@@ -64,6 +74,7 @@
 {% endblock %}
 
 {% block sidebar %}
+  {% if ta.recent %}
   <div id="content-related" class="themeadmin-dashboard-activity">
     <div id="recent-actions-module">
       <header class="themeadmin-app-card-header">
@@ -106,4 +117,5 @@
       </section>
     </div>
   </div>
+  {% endif %}
 {% endblock %}

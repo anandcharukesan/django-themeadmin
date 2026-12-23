@@ -1,7 +1,9 @@
 {% load i18n static themeadmin_tags %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
-<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
+{% themeadmin_options as ta %}
+<html data-palette="{{ ta.theme }}" {% if not ta.dark %}data-light-only{% endif %} lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
 <head>
+{% if ta.favicon %}<link rel="icon" href="{{ ta.favicon }}">{% endif %}
 <title>{% block title %}{% endblock %}</title>
 <link rel="stylesheet" href="{% block stylesheet %}{% static "admin/css/base.css" %}{% endblock %}">
 {% block dark-mode-vars %}
@@ -21,6 +23,15 @@
   <link rel="stylesheet" href="{% static "themeadmin/dist/app.css" %}">
   <link rel="stylesheet" href="{% static "themeadmin/mapping.css" %}">
   <link rel="stylesheet" href="{% static "themeadmin/theme.css" %}">
+  <link rel="stylesheet" href="{% static "themeadmin/workspace.css" %}">
+  {% if ta.primary or ta.radius %}
+    <style{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>
+      html:root[data-palette] {
+        {% if ta.primary %}--primary: {{ ta.primary }}; --primary-foreground: {{ ta.on_primary }}; --ring: var(--primary);{% endif %}
+        {% if ta.radius %}--radius: {{ ta.radius }};{% endif %}
+      }
+    </style>
+  {% endif %}
 {% endblock %}
 {% block themeadmin_scripts %}
   <script src="{% static "themeadmin/vendor/basecoat.min.js" %}" defer></script>
@@ -28,10 +39,16 @@
   <script src="{% static "themeadmin/vendor/dropdown-menu.min.js" %}" defer></script>
   <script src="{% static "themeadmin/vendor/sidebar.min.js" %}" defer></script>
 {% endblock %}
+<script src="{% static 'themeadmin/js/workspace.js' %}" defer></script>
+<script src="{% static 'themeadmin/js/tables.js' %}" defer></script>
+<script src="{% static 'themeadmin/js/forms.js' %}" defer></script>
 {% block blockbots %}<meta name="robots" content="NONE,NOARCHIVE">{% endblock %}
 </head>
 
 <body class="themeadmin-body{% if is_popup %} popup{% endif %}{% if not is_popup and is_nav_sidebar_enabled %} has-sidebar{% endif %} {% block bodyclass %}{% endblock %}"
+  data-account="{{ user.pk|default:'' }}" data-site="{% url 'admin:index' %}"
+  {% if ta.compact %}data-compact{% endif %} {% if not ta.collapsible %}data-fixed-nav{% endif %}
+  {% if cl.themeadmin_sizes %}data-sizes="{{ cl.themeadmin_sizes|join:',' }}" data-page-size="{{ cl.list_per_page }}" data-cookie="{{ cl.themeadmin_cookie }}"{% endif %}
   data-admin-utc-offset="{% now "Z" %}">
 <a href="#content-start" class="skip-to-content-link">{% translate 'Skip to main content' %}</a>
 
@@ -85,7 +102,13 @@
 
           <div class="themeadmin-topbar-end">
             {% block nav-global %}{% endblock %}
-            {% include "admin/color_theme_toggle.html" %}
+            {% if has_permission and is_nav_sidebar_enabled %}
+              <button type="button" class="ta-button ta-search" aria-label="{% translate 'Search models and actions' %}" aria-keyshortcuts="Control+k Meta+k">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <span>{% translate 'Search' %}</span> <kbd>Ctrl K</kbd>
+              </button>
+            {% endif %}
+            {% if ta.dark %}{% include "admin/color_theme_toggle.html" %}{% endif %}
             {% block usertools %}
               {% if has_permission %}
                 <div id="user-tools" class="themeadmin-user-tools">
@@ -145,7 +168,7 @@
     <main id="content-start" class="content themeadmin-main" tabindex="-1">
       {% block messages %}
         {% if messages %}
-          <ul class="messagelist">{% for message in messages %}
+          <ul class="messagelist" aria-live="polite">{% for message in messages %}
             <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message|capfirst }}</li>
           {% endfor %}</ul>
         {% endif %}

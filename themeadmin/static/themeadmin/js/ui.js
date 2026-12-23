@@ -14,6 +14,7 @@
   const FILTER_KEY = "django.admin.navSidebarFilterValue";
 
   function resolveIsDark() {
+    if (document.documentElement.hasAttribute("data-light-only")) return false;
     const attr = document.documentElement.dataset.theme;
     const mode = attr || (() => {
       try {
@@ -75,47 +76,25 @@
     const toggleBtn = document.getElementById("toggle-nav-sidebar");
     if (!sidebar) return;
 
-    const desktopQuery = window.matchMedia
-      ? window.matchMedia("(width >= 768px)")
-      : null;
-
-    let savedOpen = true;
-    try {
-      const stored = localStorage.getItem(SIDEBAR_KEY);
-      if (stored !== null) savedOpen = stored === "true";
-    } catch {
-      savedOpen = true;
+    const desktop = matchMedia("(min-width: 768px)");
+    const fixed = document.body.hasAttribute("data-fixed-nav");
+    function sync() {
+      let compact = false;
+      try { compact = localStorage.getItem(SIDEBAR_KEY) === "false"; } catch {}
+      document.body.classList.toggle("ta-rail", desktop.matches && !fixed && compact);
+      if (desktop.matches && toggleBtn) {
+        toggleBtn.setAttribute("aria-expanded", String(fixed || !compact));
+      }
     }
-
-    sidebar.dataset.initialOpen = String(savedOpen);
-
-    // If Basecoat already initialized before DOMContentLoaded completed, apply saved state
-    if (desktopQuery && desktopQuery.matches && typeof sidebar.open === "function") {
-      if (savedOpen) sidebar.open();
-      else sidebar.close();
-    } else if (!savedOpen && (!desktopQuery || desktopQuery.matches)) {
-      sidebar.setAttribute("aria-hidden", "true");
-    }
-
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
-        if (typeof sidebar.toggle === "function") {
-          sidebar.toggle();
-        } else {
-          const isHidden = sidebar.getAttribute("aria-hidden") === "true";
-          sidebar.setAttribute("aria-hidden", String(!isHidden));
-        }
-
-        if (desktopQuery && desktopQuery.matches) {
-          const isNowOpen = sidebar.getAttribute("aria-hidden") !== "true";
-          try {
-            localStorage.setItem(SIDEBAR_KEY, String(isNowOpen));
-          } catch {
-            // ignore storage errors in restricted contexts
-          }
-        }
-      });
-    }
+    desktop.addEventListener("change", sync);
+    sync();
+    toggleBtn?.addEventListener("click", () => {
+      if (!desktop.matches) return sidebar.toggle?.();
+      if (fixed) return;
+      const compact = document.body.classList.toggle("ta-rail");
+      toggleBtn.setAttribute("aria-expanded", String(!compact));
+      try { localStorage.setItem(SIDEBAR_KEY, String(!compact)); } catch {}
+    });
   }
 
   function initSidebarFilter() {
@@ -127,7 +106,7 @@
     const groups = Array.from(sidebar.querySelectorAll("[data-app-group]"));
 
     function applyFilter(rawValue) {
-      const query = (rawValue || "").trim().toLowerCase();
+      const query = document.body.classList.contains("ta-rail") ? "" : (rawValue || "").trim().toLowerCase();
       let totalMatches = 0;
 
       for (const group of groups) {
@@ -163,6 +142,9 @@
       }
     }
 
+    new MutationObserver(() => applyFilter(filterInput.value)).observe(document.body, {
+      attributes: true, attributeFilter: ["class"],
+    });
     filterInput.addEventListener("input", () => applyFilter(filterInput.value));
     filterInput.addEventListener("change", () => applyFilter(filterInput.value));
     filterInput.addEventListener("keydown", (event) => {
@@ -183,26 +165,8 @@
     }
   }
 
-  function initListFilters() {
-    const panel = document.getElementById("changelist-filter");
-    const heading = panel?.querySelector("h2");
-    if (!heading) return;
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "themeadmin-filter-toggle";
-    button.textContent = heading.textContent.trim();
-    button.setAttribute("aria-controls", panel.id);
-    button.setAttribute("aria-expanded", "false");
-    button.addEventListener("click", () => {
-      const expanded = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!expanded));
-    });
-    panel.before(button);
-  }
-
   document.addEventListener("DOMContentLoaded", () => {
-    initListFilters();
+
     initSidebar();
     initSidebarFilter();
   });

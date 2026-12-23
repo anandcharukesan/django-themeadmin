@@ -17,7 +17,7 @@
 {% block content %}
 <div class="themeadmin-login-shell">
   <div class="themeadmin-login-theme-btn">
-    {% include "admin/color_theme_toggle.html" %}
+    {% if ta.dark %}{% include "admin/color_theme_toggle.html" %}{% endif %}
   </div>
 
   <div class="card themeadmin-login-card">
@@ -25,13 +25,13 @@
       {% themeadmin_logo_url as custom_logo %}
       <div class="themeadmin-login-brand">
         {% if custom_logo %}
-          <img src="{{ custom_logo }}" alt="{{ site_header|default:_('Django administration') }}" class="themeadmin-brand-logo">
+          <img src="{{ custom_logo }}" alt="{{ ta.header|default:site_header|default:_('Django administration') }}" class="themeadmin-brand-logo">
         {% else %}
           <span class="themeadmin-brand-mark" aria-hidden="true">
             {% themeadmin_icon "grid" "size-4" %}
           </span>
         {% endif %}
-        <span class="themeadmin-login-brand-name">{{ site_header|default:_('Django administration') }}</span>
+        <span class="themeadmin-login-brand-name">{{ ta.header|default:site_header|default:_('Django administration') }}</span>
       </div>
       <h1>{% translate 'Sign in' %}</h1>
       <p>{% translate 'Enter your staff credentials to continue.' %}</p>

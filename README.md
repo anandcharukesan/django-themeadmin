@@ -1,143 +1,111 @@
 # django-themeadmin
 
-A modern, shadcn-style theme for the built-in Django admin powered by **Basecoat (`1.5.1`)** and **Tailwind CSS v4** — with zero Node, zero build step, and zero CDN required for end users.
+A responsive theme for Django’s built-in admin. Templates, CSS, JavaScript, and icons ship in the Python package. No Node installation, CDN, or database migration is needed for the theme.
 
-`themeadmin` restyles `django.contrib.admin` without replacing it. Your existing models, `ModelAdmin` classes, permissions, inlines, widgets, and third-party admin extensions continue to work as-is.
+![Dashboard with favorite models, record counts, quick actions, and recent edits](docs/dashboard.png)
 
-## Compatibility
+## Install or upgrade
 
-- **Django 5.2 LTS** (Python 3.10+) — tested and verified.
-- **Django 6.1** (Python 3.12+) — targeted in package metadata and template compatibility; verify on a Python 3.12+ runtime before deploying on Django 6.1.
+Activate the virtual environment for your Django project. With Git installed, run
 
-## Features
-
-- Collapsible left sidebar with app groups, icons, active state, and live model filter (`#nav-filter`); becomes an overlay drawer on mobile and flips to the right in RTL.
-- Slim sticky top bar with breadcrumbs, Django's native light / dark / auto theme toggle, and a Basecoat user dropdown menu (preserving CSRF POST logout).
-- Zero flash of wrong theme: `ui.js` runs early after Django's `admin/js/theme.js` to sync `html[data-theme]` with `html.dark` and follow `prefers-color-scheme` in `auto` mode.
-- Restyled login card, dashboard app cards & recent actions, changelists (search bar, filter panel, date hierarchy, bulk action bar, sticky table header, row hover, pagination), change forms (fieldset cards, inline errors, sticky save bar), inlines, date/time pickers, Select2 autocomplete, `filter_horizontal`/`filter_vertical` multi-selects, popups, messages, delete confirmations, history, and password change pages.
-- WCAG AA contrast verified in both light and dark modes, visible keyboard focus rings, `prefers-reduced-motion` support, RTL layout support, and a system font stack.
-
----
-
-## Install
-
-1. Install the package:
-
-   ```bash
-   python -m pip install "git+https://github.com/anandcharukesan/django-themeadmin.git@main"
-   ```
-
-   Git must be installed. For a private repository, use an account with read access. To pin a release, replace `main` with a tag or commit hash.
-
-2. Add `"themeadmin"` **above** `"django.contrib.admin"` in `INSTALLED_APPS`:
-
-   ```python
-   INSTALLED_APPS = [
-       "themeadmin",
-       "django.contrib.admin",
-       # ...
-   ]
-   ```
-
-3. Run `collectstatic` when deploying to production:
-
-   ```bash
-   python manage.py collectstatic
-   ```
-
-No Node.js, CSS compilation, or external CDN is required.
-
----
-
-## Change Colors
-
-All color tokens live in `themeadmin/static/themeadmin/theme.css` under `html:root` (light) and `html.dark` (dark). The compiled stylesheet (`dist/app.css`) and Django variable bridge (`mapping.css`) read these tokens at runtime — no colors are baked into the build.
-
-To customize colors, place your own `static/themeadmin/theme.css` in a directory listed in `STATICFILES_DIRS`:
-
-```python
-# settings.py
-STATICFILES_DIRS = [BASE_DIR / "static"]
+```bash
+python -m pip install --upgrade "git+https://github.com/anandcharukesan/django-themeadmin.git@main"
 ```
 
-```css
-/* static/themeadmin/theme.css */
-html:root {
-  --background: #ffffff;
-  --foreground: #09090b;
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #b91c1c;
-  --destructive-foreground: #fef2f2;
-  --success: #15803d;
-  --success-foreground: #f0fdf4;
-  --warning: #a16207;
-  --warning-foreground: #fefce8;
-  --border: #e4e4e7;
-  --input: #d4d4d8;
-  --ring: #18181b;
-}
+For a repeatable deployment, replace `main` with a tested commit hash. An existing Django installation can use `--no-deps` to leave dependencies unchanged. The compatibility workflow covers Django 5.2, 6.0 and 6.1 on Python 3.12.
 
-html.dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  /* override any dark-mode tokens here */
+Put `themeadmin` before Django admin in `settings.py`. Keep your existing apps, middleware, and admin URLs.
+
+```python
+INSTALLED_APPS = [
+    "themeadmin",
+    "django.contrib.admin",
+    # ...your existing apps, including django.contrib.staticfiles
+]
+```
+
+Use Django’s app template loader (`APP_DIRS=True` in a standard project). Restart the server. For deployments that serve collected static files, run `python manage.py collectstatic --noinput` and refresh your static asset cache.
+
+## Customize in settings.py
+
+All keys are optional. The defaults use warm neutrals and terracotta. To use another palette, start with `THEMEADMIN = {"THEME": "forest"}`.
+
+```python
+THEMEADMIN = {
+    "SITE_TITLE": "Admin portal",
+    "SITE_HEADER": "My company",
+    # "LOGO": "brand/logo.svg",
+    # "FAVICON": "brand/favicon.ico",
+    "THEME": "claude",
+    # "PRIMARY_COLOR": "#B45130",
+    "BORDER_RADIUS": "10px",
+    "DARK_MODE": True,
+    "SIDEBAR_COLLAPSIBLE": True,
+    "TABLE_DENSITY": "comfortable",
+    "SHOW_RECENT_ACTIONS": True,
+    "SHOW_COUNTS": True,
 }
 ```
 
-Because `theme.css` is loaded last (after Django's CSS, `dist/app.css`, and `mapping.css`), your overrides always win.
+| Option | Behavior |
+| --- | --- |
+| `THEME` | `claude`, `linear`, `vercel`, `ocean`, `forest`, `lavender`, or `custom` |
+| `PRIMARY_COLOR` | Optional six-digit hex override for both modes. Button text uses black or white based on luminance. Check link contrast when picking a color. |
+| `LOGO`, `FAVICON` | Static paths such as `brand/logo.svg`, absolute paths, or full HTTPS URLs. The older `THEMEADMIN_LOGO` URL setting still works. |
+| `BORDER_RADIUS` | CSS size in px or rem for controls and cards. |
+| `DARK_MODE` | True enables Django’s light, dark, and automatic switch. False locks the theme to light. |
+| `SIDEBAR_COLLAPSIBLE` | False keeps the desktop sidebar expanded. Mobile uses a drawer. |
+| `TABLE_DENSITY` | `comfortable` or `compact` |
+| `SHOW_RECENT_ACTIONS` | Toggle the current user's dashboard activity. |
+| `SHOW_COUNTS` | Counts use each visible model’s `ModelAdmin.get_queryset(request)` and add one count query per eligible model. Set to False for large catalogs or custom access rules outside that queryset. Models with `show_full_result_count = False` are skipped. |
 
----
+### Override the full color palette
 
-## Add a Logo
+1. Copy [theme.css](themeadmin/static/themeadmin/theme.css) into `static/themeadmin/theme.css` next to your project’s `manage.py`. Keep the light and dark variable sets.
+2. Add `BASE_DIR / "static"` to `STATICFILES_DIRS`. Use a different directory for `STATIC_ROOT`, such as `BASE_DIR / "staticfiles"`.
+3. Choose `"THEME": "custom"` and remove `PRIMARY_COLOR` to let the file control both modes. Use `python manage.py findstatic themeadmin/theme.css --first` to confirm the path. Keep your changes in the project so package upgrades preserve them.
 
-### Option 1: Setting (quickest)
+## Navigate
+
+Press **Ctrl+K** or **⌘K** to find an accessible model or Add action. Arrow keys move through results. Enter opens a result and Escape closes the search. The sidebar + links follow Django’s add permissions.
+
+Star a model on the dashboard or its list page. The dashboard offers up to three Add shortcuts based on favorites and visit frequency. The sidebar remembers expanded groups and shows recently visited models. Search and favorites use the standard Django navigation sidebar.
+
+![Keyboard search for products and variants](docs/search.png)
+
+## Work with lists
+
+Open **Filters** to narrow results. Use **Saved filters** to name the current query and reopen it later. Only save searches that are appropriate to keep on this device. Filter query strings, favorites, visit history and column preferences are stored in browser storage scoped to the site and account. They do not sync between devices.
+
+Drag a column divider or focus it and use the left and right arrows. **Columns** hides non-interactive columns and restores defaults. The bulk action button activates once you select an action and at least one row. Status styling is applied to simple status/state cells. Editable controls keep their Django behavior.
+
+![Product list with table controls and status colors in dark mode](docs/table.png)
+
+### Optional server-side page size selector
+
+Add the mixin before your existing admin base class. No changes are needed to use other features.
 
 ```python
-# settings.py
-THEMEADMIN_LOGO = "/static/img/logo.svg"
+from django.contrib import admin
+from themeadmin.options import PageSizeMixin
+from .models import Student
+
+@admin.register(Student)
+class StudentAdmin(PageSizeMixin, admin.ModelAdmin):
+    list_per_page = 25
 ```
 
-### Option 2: Template override
+Rows offers 10, 25, 50, 100 and the configured default. The current choice uses a model-specific session cookie. Django paginates on the server. The mixin keeps the registered admin instance unchanged.
 
-Create `templates/admin/nav_sidebar.html` (or `templates/admin/base_site.html` for pages without the sidebar) and extend the default template while keeping `{{ block.super }}` where appropriate:
+## Edit records
 
-```html
-{% extends "admin/base_site.html" %}
+Simple adjacent fields can share a row on wide screens. Named fieldsets collapse independently. Drop a local file onto an upload field or use the standard chooser. Common raster image files get a preview. Django handles validation and saving. Unsaved edits trigger the browser’s leave-page warning where supported. Mobile forms move secondary actions under **More** when space permits. Delete dialogs retain Django’s object summary and confirmation form.
 
-{% block branding %}
-  <div id="site-name" class="themeadmin-brand">
-    <a href="{% url 'admin:index' %}" class="themeadmin-brand-link">
-      <img src="/static/img/logo.svg" alt="Acme Admin" class="themeadmin-brand-logo">
-      <span class="themeadmin-brand-text">Acme Admin</span>
-    </a>
-  </div>
-{% endblock %}
-```
+![Mobile editing with sticky actions](docs/form.png)
 
----
+## Compatibility checks
 
-## Override Templates
-
-`themeadmin` overrides only a small set of templates (`base.html`, `base_site.html`, `nav_sidebar.html`, `color_theme_toggle.html`, `login.html`, `index.html`, `delete_confirmation.html`, `delete_selected_confirmation.html`, `object_history.html`, `registration/password_change_form.html`, `registration/password_change_done.html`). Changelist, change form, inline, and widget templates stay stock Django.
-
-When overriding any template in your project:
-
-1. Place your file under a directory in `TEMPLATES[0]["DIRS"]` (e.g., `templates/admin/change_list.html`).
-2. Extend the parent template and keep `{{ block.super }}` in blocks such as `extrastyle`, `extrahead`, and `bodyclass`.
-3. Preserve Django's IDs and classes (`#changelist`, `#nav-sidebar`, `#nav-filter`, `#toggle-nav-sidebar`, `#logout-form`, `.theme-toggle`, etc.) so Django's and `themeadmin`'s JavaScript keep working.
-
----
+The GitHub Actions workflow installs the package with each supported Django minor series and checks permissions, static files, templates, settings and pagination against an in-memory database. To run locally in a test environment, install the project with `python -m pip install .` and run `python .github/check_admin.py`.
 
 ## License
 

@@ -6,13 +6,13 @@
         {% themeadmin_logo_url as custom_logo %}
         <a href="{% url 'admin:index' %}" class="themeadmin-brand-link">
           {% if custom_logo %}
-            <img src="{{ custom_logo }}" alt="{{ site_header|default:_('Django administration') }}" class="themeadmin-brand-logo">
+            <img src="{{ custom_logo }}" alt="{{ ta.header|default:site_header|default:_('Django administration') }}" class="themeadmin-brand-logo">
           {% else %}
             <span class="themeadmin-brand-mark" aria-hidden="true">
               {% themeadmin_icon "grid" "size-4" %}
             </span>
           {% endif %}
-          <span class="themeadmin-brand-text">{{ site_header|default:_('Django administration') }}</span>
+          <span class="themeadmin-brand-text">{{ ta.header|default:site_header|default:_('Django administration') }}</span>
         </a>
       {% endblock %}
     </header>
@@ -42,8 +42,9 @@
         </ul>
       </div>
 
+      <div id="ta-pins" hidden></div>
       {% for app in available_apps %}
-        <div role="group" class="themeadmin-nav-group app-{{ app.app_label }}" data-app-group>
+        <div role="group" class="themeadmin-nav-group app-{{ app.app_label }}" data-app-group="{{ app.app_label }}">
           <details open class="themeadmin-nav-details">
             <summary class="themeadmin-nav-group-title">
               {% themeadmin_app_icon app.app_label "size-3.5 shrink-0" %}
@@ -65,6 +66,9 @@
                         <span>{{ model.name }}</span>
                       </span>
                     {% endif %}
+                    {% if model.add_url %}
+                      <a class="ta-add" href="{{ model.add_url }}" aria-label="{% translate 'Add' %} {{ model|themeadmin_singular }}">+</a>
+                    {% endif %}
                   </li>
                 {% endwith %}
               {% endfor %}
@@ -73,6 +77,7 @@
         </div>
       {% endfor %}
 
+      <div id="ta-recent" hidden></div>
       <p class="themeadmin-nav-empty" id="themeadmin-nav-empty" hidden>
         {% translate 'No matching models.' %}
       </p>
